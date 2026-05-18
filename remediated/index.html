@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vogue & Valor | Premium Apparel</title>
+    <style>
+        :root {
+            --accent: #8B6B2E;       /* darker gold: 4.6:1 on white */
+            --accent-on-dark: #d4b06a;/* lighter gold: 6.2:1 on near-black */
+            --muted: #6B6B75;        /* darker grey: 4.7:1 on white */
+            --muted-on-dark: #b8b8c0;/* lighter grey: 6.4:1 on near-black */
+            --bg: #ffffff;
+            --ink: #18181b;
+        }
+
+        /* Visible focus indicator (WCAG 2.4.7 / 2.4.11) */
+        :focus { outline: 3px solid #2563eb; outline-offset: 2px; }
+        :focus:not(:focus-visible) { outline: none; }
+        :focus-visible { outline: 3px solid #2563eb; outline-offset: 2px; }
+
+        body { font-family: 'Playfair Display', Georgia, serif; margin: 0; color: var(--ink); line-height: 1.6; }
+
+        .skip-link { position: absolute; top: -100px; left: 0; background: #000; color: #fff; padding: 12px 16px; z-index: 1000; text-decoration: underline; }
+        .skip-link:focus { top: 0; }
+
+        header { padding: 30px 5%; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #f4f4f5; position: sticky; top: 0; background: #fff; z-index: 50; }
+        .logo { font-size: 1.5rem; font-weight: 900; letter-spacing: 3px; color: var(--ink); text-decoration: none; }
+
+        .nav-list { display: flex; gap: 30px; list-style: none; padding: 0; margin: 0; }
+        .nav-button { background: none; border: none; padding: 0; cursor: pointer; font: inherit; font-size: 0.8rem; text-transform: uppercase; color: var(--muted); transition: color 0.3s; }
+        .nav-button:hover, .nav-button:focus-visible { color: #000; }
+
+        .hero { min-height: 70vh; background: #fdfcf7; display: flex; align-items: center; justify-content: center; text-align: center; padding: 60px 10%; }
+        .hero h1 { font-size: 3rem; margin-bottom: 10px; font-weight: 300; }
+        .hero p { color: var(--muted); max-width: 600px; margin: 0 auto 30px; }
+
+        .section-title { text-align: center; padding: 60px 0 20px; text-transform: uppercase; letter-spacing: 2px; color: var(--accent); }
+
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 40px; padding: 0 5%; margin-bottom: 80px; }
+        .product-card { position: relative; }
+        .product-card a { display: block; color: inherit; text-decoration: none; }
+        .product-card img { width: 100%; height: 400px; object-fit: cover; transition: 0.5s; }
+        .product-card a:hover img, .product-card a:focus-visible img { opacity: 0.9; }
+
+        .product-info { padding: 15px 0; }
+        .price { color: var(--accent); font-weight: bold; }
+
+        .custom-order-btn { width: 100%; height: 400px; background: #f9f9f9; border: 2px dashed #cbcbd0; cursor: pointer; display: flex; align-items: center; justify-content: center; flex-direction: column; gap: 16px; font: inherit; color: var(--ink); }
+        .custom-order-btn:hover, .custom-order-btn:focus-visible { background: #f1f1f4; border-color: var(--accent); }
+        .custom-order-btn span { font-size: 0.9rem; text-transform: uppercase; letter-spacing: 1px; }
+
+        .footer { background: #18181b; color: var(--muted-on-dark); padding: 80px 5%; display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px; font-size: 0.9rem; }
+        .footer h2 { color: #fff; margin-bottom: 20px; font-size: 1.1rem; }
+        .footer a { color: var(--accent-on-dark); }
+        .footer a:hover, .footer a:focus-visible { color: #fff; }
+
+        /* Modal */
+        .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.5); display: none; align-items: center; justify-content: center; z-index: 100; }
+        .modal-overlay.is-open { display: flex; }
+        .modal-box { background: #fff; width: 90%; max-width: 500px; padding: 40px; position: relative; border-radius: 4px; }
+        .modal-close { position: absolute; top: 14px; right: 14px; background: none; border: none; cursor: pointer; font-size: 1.4rem; line-height: 1; padding: 8px 12px; color: var(--ink); }
+        .modal-close:hover, .modal-close:focus-visible { color: var(--accent); }
+
+        .btn-black { background: #000; color: #fff; padding: 15px 30px; border: 2px solid #000; width: 100%; cursor: pointer; text-transform: uppercase; font-size: 0.8rem; margin-top: 20px; font: inherit; font-weight: 600; letter-spacing: 1px; }
+        .btn-black:hover, .btn-black:focus-visible { background: #fff; color: #000; }
+
+        .field { margin-bottom: 16px; }
+        .field label { display: block; font-size: 0.85rem; margin-bottom: 6px; color: var(--ink); font-weight: 600; }
+        input[type="text"], input[type="email"], input[type="password"], input[type="number"], select {
+            width: 100%; padding: 12px; border: 1px solid #c4c4c8; box-sizing: border-box; font: inherit; color: var(--ink); background: #fff;
+        }
+        input:focus-visible, select:focus-visible { border-color: #2563eb; }
+
+        .checkbox-row { display: flex; align-items: center; gap: 10px; margin-bottom: 1rem; }
+        .checkbox-row input[type="checkbox"] { width: auto; margin: 0; }
+
+        .field-error { color: #b91c1c; font-size: 0.85rem; margin-top: 4px; }
+        .form-status { margin-top: 12px; font-size: 0.9rem; min-height: 1.2em; }
+        .form-status.success { color: #15803d; }
+        .form-status.error { color: #b91c1c; }
+
+        /* Newsletter coupon — visible by default, no opacity tricks */
+        .coupon-card { padding: 14px; border: 1px dashed var(--accent-on-dark); margin-top: 20px; color: var(--muted-on-dark); }
+        .coupon-card strong { color: var(--accent-on-dark); display: block; margin-bottom: 6px; }
+        .coupon-card button { font-size: 0.7rem; padding: 6px 12px; margin-top: 8px; background: var(--accent-on-dark); color: #18181b; border: none; cursor: pointer; font-weight: 600; }
+        .coupon-card button:hover, .coupon-card button:focus-visible { background: #fff; }
+
+        .visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+
+        @media (max-width: 720px) {
+            .footer { grid-template-columns: 1fr; gap: 30px; padding: 50px 5%; }
+            .hero h1 { font-size: 2.2rem; }
+            header { padding: 20px 5%; }
+            .nav-list { gap: 18px; }
+        }
+    </style>
+</head>
+<body>
+
+    <a href="#catalog" class="skip-link">Skip to product catalogue</a>
+
+    <header>
+        <a href="/" class="logo" aria-label="Vogue and Valor — go to home page">VOGUE &amp; VALOR</a>
+        <nav aria-label="Primary">
+            <ul class="nav-list">
+                <li><button type="button" class="nav-button" data-modal="cart">Bag (<span id="bag-count">0</span>)</button></li>
+                <li><button type="button" class="nav-button" data-modal="size">Size guide</button></li>
+                <li><button type="button" class="nav-button" data-modal="auth">Account</button></li>
+            </ul>
+        </nav>
+    </header>
+
+    <section class="hero" aria-labelledby="hero-heading">
+        <div>
+            <h1 id="hero-heading">The Equinox Collection</h1>
+            <p>Timeless silhouettes crafted from sustainably sourced Italian silk. Discover the intersection of comfort and high-fashion utility.</p>
+            <button type="button" class="btn-black" style="width: auto;" id="shop-collection">Shop the collection</button>
+        </div>
+    </section>
+
+    <main id="catalog">
+        <h2 class="section-title">Featured curations</h2>
+
+        <div class="grid">
+            <article class="product-card">
+                <a href="/products/midnight-trench">
+                    <img src="https://images.unsplash.com/photo-1539109132382-381bb3f1c2b5?auto=format&amp;fit=crop&amp;w=400&amp;q=80"
+                         alt="Long camel-coloured belted trench coat on a model against a neutral background"
+                         width="400" height="400" loading="lazy">
+                    <div class="product-info">
+                        <span>Midnight Trench</span><br>
+                        <span class="price"><span class="visually-hidden">Price: </span>$890.00</span>
+                    </div>
+                </a>
+            </article>
+            <article class="product-card">
+                <a href="/products/ivory-pleated-trouser">
+                    <img src="https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&amp;fit=crop&amp;w=400&amp;q=80"
+                         alt="Ivory pleated wide-leg trousers styled with a simple top"
+                         width="400" height="400" loading="lazy">
+                    <div class="product-info">
+                        <span>Ivory Pleated Trouser</span><br>
+                        <span class="price"><span class="visually-hidden">Price: </span>$450.00</span>
+                    </div>
+                </a>
+            </article>
+            <article class="product-card">
+                <button type="button" class="custom-order-btn" id="custom-order">
+                    <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false">
+                        <path d="M12 5v14M5 12h14"/>
+                    </svg>
+                    <span>Request a custom order</span>
+                </button>
+            </article>
+        </div>
+    </main>
+
+    <footer class="footer">
+        <section aria-labelledby="boutique-info-heading">
+            <h2 id="boutique-info-heading">Boutique information</h2>
+            <p>1244 Madison Ave, New York<br>Monday – Friday: 10am – 7pm</p>
+        </section>
+        <section aria-labelledby="support-heading">
+            <h2 id="support-heading">Support</h2>
+            <p><a href="/returns">Read our return policy</a>.</p>
+            <p><a href="/shipping">View shipping information and delivery times</a>.</p>
+        </section>
+        <section aria-labelledby="newsletter-heading">
+            <h2 id="newsletter-heading">Newsletter</h2>
+            <p>Join our list for early access to new arrivals.</p>
+            <div class="coupon-card">
+                <strong>Welcome offer</strong>
+                Use code <span lang="en">VOGUE2026</span> for 10% off your first order.
+                <br>
+                <button type="button" id="copy-coupon" aria-describedby="copy-status">Copy code</button>
+                <span class="form-status" id="copy-status" role="status" aria-live="polite"></span>
+            </div>
+        </section>
+    </footer>
+
+    <!-- BAG MODAL -->
+    <div id="mod-cart" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="cart-title" hidden>
+        <div class="modal-box">
+            <button type="button" class="modal-close" aria-label="Close bag dialog" data-dismiss>&times;</button>
+            <h2 id="cart-title">Your selection</h2>
+            <div style="border-top: 1px solid #eee; padding: 20px 0;">
+                <p>Your bag is currently empty.</p>
+                <p style="font-weight: 600; margin-top: 24px;">Express checkout</p>
+                <div class="field">
+                    <label for="promo">Gift card or promo code</label>
+                    <input type="text" id="promo" name="promo" autocomplete="off">
+                </div>
+            </div>
+            <button type="button" class="btn-black" data-dismiss>Proceed to secure payment</button>
+        </div>
+    </div>
+
+    <!-- SIZE GUIDE MODAL -->
+    <div id="mod-size" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="size-title" hidden>
+        <div class="modal-box">
+            <button type="button" class="modal-close" aria-label="Close size guide" data-dismiss>&times;</button>
+            <h2 id="size-title">Find your fit</h2>
+            <p>Enter your measurements and we will recommend a size. All values in metric units.</p>
+            <form id="size-form" novalidate>
+                <div class="field">
+                    <label for="usr-height">Height (cm)</label>
+                    <input type="number" id="usr-height" name="height" min="120" max="220" step="1" inputmode="numeric" required aria-describedby="height-help">
+                    <span id="height-help" class="visually-hidden">Enter a value between 120 and 220 centimetres.</span>
+                </div>
+                <div class="field">
+                    <label for="usr-weight">Weight (kg)</label>
+                    <input type="number" id="usr-weight" name="weight" min="30" max="200" step="1" inputmode="numeric" required aria-describedby="weight-help">
+                    <span id="weight-help" class="visually-hidden">Enter a value between 30 and 200 kilograms.</span>
+                </div>
+                <button type="submit" class="btn-black">Calculate my fit</button>
+                <p class="form-status" id="size-status" role="status" aria-live="polite"></p>
+            </form>
+        </div>
+    </div>
+
+    <!-- AUTH MODAL -->
+    <div id="mod-auth" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="auth-title" hidden>
+        <div class="modal-box">
+            <button type="button" class="modal-close" aria-label="Close sign-in dialog" data-dismiss>&times;</button>
+            <h2 id="auth-title">Client login</h2>
+            <form id="auth-form" novalidate>
+                <div class="field">
+                    <label for="auth-email">Email address</label>
+                    <input type="email" id="auth-email" name="email" autocomplete="email" required>
+                </div>
+                <div class="field">
+                    <label for="auth-pw">Password</label>
+                    <input type="password" id="auth-pw" name="password" autocomplete="current-password" required>
+                </div>
+                <div class="checkbox-row">
+                    <input type="checkbox" id="remember" name="remember">
+                    <label for="remember">Remember this device</label>
+                </div>
+                <button type="submit" class="btn-black">Sign in</button>
+                <p class="form-status" id="auth-status" role="status" aria-live="polite"></p>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        (function () {
+            'use strict';
+
+            // ---------- Modal manager ----------
+            var openTrigger = null; // the button that opened the current modal
+
+            function focusables(root) {
+                return Array.prototype.slice.call(root.querySelectorAll(
+                    'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select, textarea, [tabindex]:not([tabindex="-1"])'
+                ));
+            }
+
+            function openModal(id, trigger) {
+                var m = document.getElementById('mod-' + id);
+                if (!m) return;
+                openTrigger = trigger || document.activeElement;
+                m.hidden = false;
+                m.classList.add('is-open');
+                var first = focusables(m)[0];
+                if (first) first.focus();
+                document.body.style.overflow = 'hidden';
+            }
+
+            function closeAllModals() {
+                document.querySelectorAll('.modal-overlay').forEach(function (m) {
+                    m.hidden = true;
+                    m.classList.remove('is-open');
+                });
+                document.body.style.overflow = '';
+                if (openTrigger && typeof openTrigger.focus === 'function') {
+                    openTrigger.focus();
+                }
+                openTrigger = null;
+            }
+
+            function trapFocus(e) {
+                var openModal = document.querySelector('.modal-overlay.is-open');
+                if (!openModal) return;
+                if (e.key !== 'Tab') return;
+                var f = focusables(openModal);
+                if (!f.length) return;
+                var first = f[0], last = f[f.length - 1];
+                if (e.shiftKey && document.activeElement === first) {
+                    e.preventDefault();
+                    last.focus();
+                } else if (!e.shiftKey && document.activeElement === last) {
+                    e.preventDefault();
+                    first.focus();
+                }
+            }
+
+            // Trigger buttons
+            document.querySelectorAll('[data-modal]').forEach(function (btn) {
+                btn.addEventListener('click', function () {
+                    openModal(btn.getAttribute('data-modal'), btn);
+                });
+            });
+
+            // Close affordances
+            document.querySelectorAll('[data-dismiss]').forEach(function (btn) {
+                btn.addEventListener('click', closeAllModals);
+            });
+
+            // Backdrop click closes
+            document.querySelectorAll('.modal-overlay').forEach(function (m) {
+                m.addEventListener('click', function (e) {
+                    if (e.target === m) closeAllModals();
+                });
+            });
+
+            // Escape closes; Tab traps
+            document.addEventListener('keydown', function (e) {
+                if (e.key === 'Escape') {
+                    if (document.querySelector('.modal-overlay.is-open')) closeAllModals();
+                }
+                trapFocus(e);
+            });
+
+            // ---------- Shop collection scroll ----------
+            var shopBtn = document.getElementById('shop-collection');
+            if (shopBtn) {
+                shopBtn.addEventListener('click', function () {
+                    var target = document.getElementById('catalog');
+                    if (!target) return;
+                    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    target.setAttribute('tabindex', '-1');
+                    target.focus({ preventScroll: true });
+                });
+            }
+
+            // ---------- Custom order button ----------
+            var custom = document.getElementById('custom-order');
+            if (custom) {
+                custom.addEventListener('click', function () {
+                    window.location.href = '/custom-order';
+                });
+            }
+
+            // ---------- Size form validation ----------
+            var sizeForm = document.getElementById('size-form');
+            if (sizeForm) {
+                sizeForm.addEventListener('submit', function (e) {
+                    e.preventDefault();
+                    var h = document.getElementById('usr-height');
+                    var w = document.getElementById('usr-weight');
+                    var status = document.getElementById('size-status');
+                    var hv = parseFloat(h.value), wv = parseFloat(w.value);
+                    if (!hv || !wv || hv < 120 || hv > 220 || wv < 30 || wv > 200) {
+                        status.textContent = 'Please enter a height between 120 and 220 cm and a weight between 30 and 200 kg.';
+                        status.className = 'form-status error';
+                        (!hv || hv < 120 || hv > 220 ? h : w).focus();
+                        return;
+                    }
+                    // Simple BMI-style suggestion (illustrative only).
+                    var bmi = wv / Math.pow(hv / 100, 2);
+                    var size = bmi < 19 ? 'XS' : bmi < 22 ? 'S' : bmi < 26 ? 'M' : bmi < 30 ? 'L' : 'XL';
+                    status.textContent = 'Suggested size: ' + size + '. Refer to our size chart for exact measurements.';
+                    status.className = 'form-status success';
+                });
+            }
+
+            // ---------- Auth form ----------
+            var authForm = document.getElementById('auth-form');
+            if (authForm) {
+                authForm.addEventListener('submit', function (e) {
+                    e.preventDefault();
+                    var email = document.getElementById('auth-email');
+                    var pw = document.getElementById('auth-pw');
+                    var status = document.getElementById('auth-status');
+                    if (!email.value || !pw.value) {
+                        status.textContent = 'Please enter both an email address and a password.';
+                        status.className = 'form-status error';
+                        (!email.value ? email : pw).focus();
+                        return;
+                    }
+                    status.textContent = 'Signing in…';
+                    status.className = 'form-status';
+                    // Demo response — real implementation would call the auth API.
+                    window.setTimeout(function () {
+                        status.textContent = 'Welcome back. Redirecting to your account…';
+                        status.className = 'form-status success';
+                    }, 600);
+                });
+            }
+
+            // ---------- Coupon copy ----------
+            var copyBtn = document.getElementById('copy-coupon');
+            var copyStatus = document.getElementById('copy-status');
+            if (copyBtn) {
+                copyBtn.addEventListener('click', function () {
+                    var text = 'VOGUE2026';
+                    if (navigator.clipboard && navigator.clipboard.writeText) {
+                        navigator.clipboard.writeText(text).then(function () {
+                            copyStatus.textContent = 'Copied.';
+                        }).catch(function () {
+                            copyStatus.textContent = 'Could not copy — please copy manually.';
+                        });
+                    } else {
+                        copyStatus.textContent = 'Copy not supported — please copy manually.';
+                    }
+                });
+            }
+        }());
+    </script>
+</body>
+</html>
